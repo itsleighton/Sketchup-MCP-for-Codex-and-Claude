@@ -341,17 +341,22 @@ def layout_add_title_block(
     job_number: Optional[str] = None,
     revision: Optional[str] = None,
     notes: Optional[str] = None,
+    logo: Optional[str] = None,
+    logo_height: Optional[float] = None,
     margin: float = 0.5,
     strip_width: Optional[float] = None,
 ) -> Any:
     """Draw a sheet border with a title strip down the right edge, on its own
-    'Title Block' layer. Returns drawing_area (x, y, w, h) for placing viewports."""
+    'Title Block' layer. logo is an image file placed at the top of the strip
+    (logo_height caps its height in inches). Returns drawing_area (x, y, w, h)
+    for placing viewports."""
     fields = dict(company=company, company_info=company_info, project=project,
                   project_info=project_info, sheet_title=sheet_title,
                   sheet_number=sheet_number, scale=scale, date=date, drawn_by=drawn_by,
                   checked_by=checked_by, job_number=job_number, revision=revision, notes=notes)
     return _call("add_title_block", path=path, page=page, margin=margin,
-                 strip_width=strip_width, fields={k: v for k, v in fields.items() if v})
+                 strip_width=strip_width, logo=logo, logo_height=logo_height,
+                 fields={k: v for k, v in fields.items() if v})
 
 
 @mcp.tool()

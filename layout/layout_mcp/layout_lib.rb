@@ -354,6 +354,22 @@ module LayoutMCP
     iw = tw - 2 * pad
     y = by + pad
     big = pw >= 17 ? 1.0 : 0.7
+    logo = a['logo'].to_s
+    unless logo.empty?
+      raise "Logo not found: #{logo}" unless File.exist?(logo)
+      rep = Sketchup::ImageRep.new(logo)
+      lw = iw
+      lh = lw * rep.height.to_f / rep.width
+      max_h = (a['logo_height'] || 1.2 * big).to_f
+      if lh > max_h
+        lh = max_h
+        lw = lh * rep.width.to_f / rep.height
+      end
+      put.call(Layout::Image.new(logo, box(sx + pad + (iw - lw) / 2, y, lw, lh)))
+      y += lh + pad
+      line.call(sx, y, sx + tw, y, 0.75)
+      y += pad
+    end
     rows = [
       ['company', 14 * big, true, 0.6],
       ['company_info', 7 * big, false, 0.7],

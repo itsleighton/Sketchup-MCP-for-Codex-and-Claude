@@ -90,6 +90,48 @@ connector. In Codex, make sure the chat runs **locally**, not in the cloud.
 `create_component`, `delete_component`, `transform_component`, `get_selection`, `set_material`,
 `export_scene`, `create_mortise_tenon`, `create_dovetail`, `create_finger_joint`, `eval_ruby`.
 
+## LayOut connector (optional)
+
+A second connector, **`layout-mcp`**, lets Claude or Codex build and edit LayOut documents
+(`.layout`): sheets, title blocks, SketchUp viewports at a set scale, text, lines, dimensions,
+images, and PDF export.
+
+LayOut has no scripting interface of its own, so `layout-mcp` works **through SketchUp**: it
+sends calls to the SketchUp extension above, which uses SketchUp's built-in LayOut Ruby API to
+open the `.layout` file, change it, and save it. You don't need to install anything extra in
+SketchUp, but its MCP server must be started.
+
+**Install** (after `Setup-Claude.exe` or `Setup-Codex.exe`, which install uv):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File setup\layout\Setup.ps1
+```
+
+This installs `layout-mcp.exe` into `%USERPROFILE%\.local\bin` and registers it as `layout` with
+Claude Desktop, Claude Code (`~\.claude.json`), and Codex (`~\.codex\config.toml`), backing up
+each file first. Then fully quit and reopen Claude and Codex. To remove it, run
+`layout-mcp unregister`, then `uv tool uninstall layout-mcp`.
+
+**Tools:** `layout_new`, `layout_info`, `layout_add_page`, `layout_rename_page`, `layout_scenes`,
+`layout_add_viewport`, `layout_update_viewport`, `layout_add_text`, `layout_add_rectangle`,
+`layout_add_line`, `layout_add_dimension`, `layout_add_image`, `layout_add_title_block`,
+`layout_remove`, `layout_export_pdf`, `layout_open`, `layout_run_ruby`.
+
+Try: *"Make a 36x24 LayOut sheet with a title block and the 'Site Plan' scene at 1"=40', then
+export a PDF."*
+
+Things to know:
+
+- Paper coordinates are **inches from the page's top-left corner**, y pointing down.
+- Scales can be written `1"=40'`, `1/8"=1'-0"`, or `1:480`. A scaled viewport is switched to
+  orthographic.
+- **Viewports read the saved `.skp` file.** Save in SketchUp before placing or refreshing a viewport,
+  or new work won't appear. `layout_scenes` warns when the model has unsaved changes.
+- **Close the `.layout` file in LayOut** before the AI edits it, then reopen it to see the changes.
+  LayOut doesn't reload a file that changed on disk.
+- `layout_run_ruby` runs arbitrary Ruby (with `doc` set to the open document) as an escape hatch.
+  Codex asks before each call.
+
 ### How SketchUp knows which app is connected
 
 Requests don't carry an app name, so the extension asks Windows which process owns each incoming
@@ -137,6 +179,8 @@ extension/            SketchUp extension source (packed into SketchUp-MCP.rbz)
   mcp_status_monitor.rb status-light panel and toolbar
 setup/claude/Setup.ps1  installs connector + registers it with Claude Desktop
 setup/codex/Setup.ps1   installs connector + registers it with Codex
+setup/layout/Setup.ps1  installs the LayOut connector + registers it with Claude and Codex
+layout/                 LayOut connector (Python MCP server + the Ruby it sends to SketchUp)
 setup/launcher/         C# source for the setup EXEs, and build.ps1
 dist/                   built files to attach to a GitHub Release (not committed)
 ```
